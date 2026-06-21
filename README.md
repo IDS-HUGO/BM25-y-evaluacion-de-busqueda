@@ -10,38 +10,97 @@ Implementación desde cero de BM25 y métricas de IR para compararlo contra TF-I
 ```
 lab3_bm25.ipynb          ← Notebook principal (ejecutado con salidas)
 corpus_procesado.json    ← Corpus del Lab 1 (14 documentos tokenizados)
+requirements.txt         ← Dependencias del entorno virtual
 AI_USAGE.md              ← Declaración de uso de IA
 README.md                ← Este archivo
 ```
 
 ---
 
-## Requisitos
+## Requisitos previos
 
-Python 3.8+ estándar. **No se requieren librerías externas** para la lógica principal; todo se construye con la biblioteca estándar:
+- Python 3.10 o superior
+- `venv` (incluido en Python estándar)
 
-```
-json, math, re, unicodedata, collections.Counter
-```
-
-> No se usa scikit-learn, rank_bm25, nltk, ni ninguna otra librería de NLP/IR.
+La lógica del lab no requiere librerías de NLP/IR: todo BM25, TF-IDF y las métricas
+se implementan con la **biblioteca estándar** (`json`, `math`, `re`, `unicodedata`,
+`collections`). El único paquete externo es **Jupyter** para ejecutar el notebook.
 
 ---
 
-## Cómo ejecutar
+## Configuración del entorno virtual
+
+### Linux / macOS
 
 ```bash
 # 1. Clonar el repositorio
 git clone <url-del-repo>
 cd lab3-bm25
 
-# 2. Colocar el corpus en la misma carpeta
-#    (corpus_procesado.json del Lab 1)
+# 2. Crear el entorno virtual
+python3 -m venv .venv
 
-# 3. Abrir el notebook
+# 3. Activar el entorno
+source .venv/bin/activate
+
+# 4. Instalar dependencias
+pip install -r requirements.txt
+
+# 5. Abrir el notebook
 jupyter notebook lab3_bm25.ipynb
+```
 
-# 4. Kernel → Restart & Run All
+### Windows (PowerShell)
+
+```powershell
+# 1. Clonar el repositorio
+git clone <url-del-repo>
+cd lab3-bm25
+
+# 2. Crear el entorno virtual
+python -m venv .venv
+
+# 3. Activar el entorno
+.venv\Scripts\Activate.ps1
+
+# 4. Instalar dependencias
+pip install -r requirements.txt
+
+# 5. Abrir el notebook
+jupyter notebook lab3_bm25.ipynb
+```
+
+> Si PowerShell bloquea la activación, ejecuta primero:
+> `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`
+
+### Windows (CMD)
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+---
+
+## Ejecutar el notebook
+
+Una vez abierto en el navegador:
+
+```
+Kernel → Restart & Run All
+```
+
+O desde terminal (sin abrir el navegador):
+
+```bash
+jupyter nbconvert --to notebook --execute lab3_bm25.ipynb --output lab3_bm25.ipynb
+```
+
+---
+
+## Desactivar el entorno virtual
+
+```bash
+deactivate
 ```
 
 ---
@@ -59,14 +118,14 @@ jupyter notebook lab3_bm25.ipynb
 | **B.1** | Qrels de 5 consultas con relevancia graduada 0–3 y justificación |
 | **B.2** | Métricas desde cero: `precision_at_k`, `recall_at_k`, `mrr`, `average_precision`, `ndcg_at_k` |
 | **B.3** | Tabla comparativa TF-IDF vs BM25 (P@5, R@5, MRR, MAP, NDCG@5) |
-| **B.4** | Decisión de sistema y parámetros para producción, justificada con NDCG@5 |
+| **B.4** | Barrido de hiperparámetros por NDCG@5 y decisión justificada para producción |
 
 ---
 
 ## Decisión de producción
 
-**Sistema elegido:** BM25 con k₁=1.5, b=0.75  
-**Métrica de decisión:** NDCG@5 (captura relevancia graduada y posición)
+**Sistema elegido:** BM25 con k₁=1.5, b=0.75
+**Métrica de decisión:** NDCG@5 (relevancia graduada + sensibilidad al orden)
 
 ---
 
